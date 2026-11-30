@@ -1,0 +1,18 @@
+# Never commit data or secrets
+*.csv
+*.parquet
+*.xlsx
+data/
+*.env
+.env
+*credentials*.json
+*service_account*.json
+
+# Python / notebooks
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Mac / editors
+.DS_Store
+.vscode/
