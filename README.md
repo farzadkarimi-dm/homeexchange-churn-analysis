@@ -22,24 +22,45 @@ Funnel analysed: subscribed → request → swap confirmed → not cancelled →
 ## Data
 Provided by HomeExchange through Le Wagon, stored in Google BigQuery. **Raw data is not included in this repo.**
 
-| Table | Rows | What it holds |
+| Raw table | Rows | What it holds |
 |---|---|---|
-| `subscription` | 100k | One row per member per subscription year; renewal flag, referral, promotion, payment plan, country |
-| `exchange` | ~12M | Swap requests and exchanges: guest, host, dates, finalized/cancelled, home details |
+| `subscription` | 100k | One row per member per subscription year: renewal flag, referral, promotion, payment plan, country |
+| `exchange` | ~12M | Swap requests: guest, host, dates, confirmed/cancelled, home details |
 
-See [docs/data_dictionary.md](docs/data_dictionary.md) for columns and shared definitions.
+## Data model
+Built in BigQuery in three layers. Cleaning follows a 6-step checklist (completeness, consistency, correctness, conformity, coherence, contextual relevance): the first four run once in staging, the last two per question in the marts.
+
+```
+RAW              STAGING              INTERMEDIATE            MARTS (one per question)
+exchange     ->  stg_exchange     ->  int_member_exchange ->  mart_h1_member_funnel
+subscription ->  stg_subscription ----------------------->    mart_h2_first_year
+                                                              mart_h3_member_types
+                                                              mart_h4_acquisition
+```
+
+| Table | Grain | Rows |
+|---|---|---|
+| `stg_exchange` | one row per exchange request | 11,969,751 |
+| `stg_subscription` | one row per member-year | 96,741 |
+| `int_member_exchange` | one row per member per exchange (guest or host) | 23,933,210 |
+| `mart_h1_member_funnel` | one row per member-year | 96,741 |
+| `mart_h2_first_year` | one row per first subscription | 27,076 |
+| `mart_h3_member_types` | one row per member-year | 96,741 |
+| `mart_h4_acquisition` | one row per member-year | 96,741 |
+
+Columns, definitions and known data issues: [docs/data_dictionary.md](docs/data_dictionary.md). Every cleaning decision: [docs/decision_log.md](docs/decision_log.md).
 
 ## Tech stack
 Google BigQuery (SQL) · Python (pandas, scipy) · Looker Studio · GitHub
 
 ## Repo structure
 ```
-docs/        project brief, data dictionary, decision log
-sql/shared/  queries that build the shared clean_ tables
-sql/<name>/  each team member's analysis queries
-notebooks/   Python notebooks (statistical tests)
-dashboard/   Looker Studio link and screenshots
-slides/      final presentation (PDF)
+docs/         project brief, data dictionary, decision log
+sql/shared/   staging + intermediate tables, their tests, the rename step
+sql/<name>/   each team member's mart: build, tests, first results
+notebooks/    Python notebooks (statistical tests)
+dashboard/    Looker Studio link and screenshots
+slides/       final presentation (PDF)
 ```
 
 ## Key findings
