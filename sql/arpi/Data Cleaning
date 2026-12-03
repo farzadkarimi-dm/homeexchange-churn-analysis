@@ -1,0 +1,53 @@
+CREATE TABLE `wagon-bootcamp-1026.home_ex.clean_h4_acquisition` AS
+
+SELECT
+    user_id,
+    subscription_date,
+    EXTRACT(YEAR FROM subscription_date) AS sub_year,
+    country,
+    renew,
+    first_subscription,
+    referral,
+    promotion,
+
+    CASE
+        WHEN referral = 1 AND promotion = 1 THEN 'Referred + Promo'
+        WHEN referral = 1 AND promotion = 0 THEN 'Referred'
+        WHEN referral = 0 AND promotion = 1 THEN 'Promo only'
+        WHEN referral = 0 AND promotion = 0 THEN 'Full price'
+        ELSE 'Unknown'
+    END AS acquisition_channel,
+
+    CASE
+        WHEN payment3x = 0 THEN 'Single payment'
+        WHEN payment3x = 1 THEN '3 installments'
+        ELSE 'Unknown'
+    END AS payment_plan,
+
+    CASE
+        WHEN payment3x = 0 THEN 'Not applicable'
+        WHEN payment3x = 1 AND payment2 = 1 AND payment3 = 1
+            THEN 'All installments paid'
+        WHEN payment3x = 1 AND (payment2 = 0 OR payment3 = 0)
+            THEN 'Missed installment'
+        ELSE 'Unknown'
+    END AS installment_status
+
+FROM `wagon-bootcamp-1026.home_ex.clean_subscription`
+
+WHERE user_id IS NOT NULL
+  AND subscription_date IS NOT NULL;
+
+  --
+  SELECT *
+FROM `wagon-bootcamp-1026.home_ex.clean_h4_acquisition`
+LIMIT 100;
+
+--
+SELECT
+    user_id,
+    sub_year,
+    COUNT(*) AS records
+FROM `wagon-bootcamp-1026.home_ex.clean_h4_acquisition`
+GROUP BY user_id, sub_year
+HAVING COUNT(*) > 1;
