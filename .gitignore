@@ -12,6 +12,8 @@ data/
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+# HTML exports of notebooks (old copies; the .ipynb is the real file)
+notebooks/*.html
 
 # Mac / editors
 .DS_Store
